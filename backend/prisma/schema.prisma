@@ -470,6 +470,30 @@ model ContestSourceVisit {
 }
 
 
+model EnligneSurveyPostback {
+  id String @id @default(cuid())
+
+  transactionId String
+  respondentId String
+  surveyStatus String
+
+  campaignId String?
+  placementId String?
+  supplierId String?
+  countryIso String?
+  supplierCommissionUsd Decimal? @db.Decimal(20, 8)
+  respondentCommission Decimal? @db.Decimal(20, 8)
+  affiliateSub String?
+  offerName String?
+
+  receivedAt DateTime @default(now())
+
+  @@unique([transactionId, surveyStatus])
+  @@index([respondentId, receivedAt])
+  @@index([receivedAt])
+  @@map("enligne_survey_postbacks")
+}
+
 enum PrizeLedgerType {
   ROLLOVER_IN
   ROLLOVER_OUT
