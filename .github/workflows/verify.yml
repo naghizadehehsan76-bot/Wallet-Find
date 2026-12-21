@@ -1,8 +1,5 @@
 name: Verify Wallet-Find
 
-permissions:
-  contents: write
-
 on:
   pull_request:
   push:
@@ -11,44 +8,6 @@ on:
       - implementation/15-minute-contest-rules
 
 jobs:
-  refresh-compatible-dependency-locks:
-    if: github.event_name == 'pull_request' && github.head_ref == 'integration/enligne-survey-feed'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Apply compatible backend security updates
-        working-directory: backend
-        run: |
-          npm audit fix || true
-          npm update ws
-      - name: Enforce backend dependency security
-        working-directory: backend
-        run: npm audit --audit-level=high
-      - name: Apply compatible frontend security updates
-        working-directory: frontend
-        run: npm audit fix
-      - name: Enforce frontend dependency security
-        working-directory: frontend
-        run: npm audit --audit-level=high
-      - name: Commit lockfile updates and remove this one-off step
-        env:
-          GH_BRANCH: ${{ github.head_ref }}
-        run: |
-          git fetch origin main
-          git checkout origin/main -- .github/workflows/verify.yml
-          git add backend/package-lock.json frontend/package-lock.json .github/workflows/verify.yml
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "fix: apply compatible dependency security updates"
-            git push origin "HEAD:refs/heads/${GH_BRANCH}"
-          fi
-
   backend:
     runs-on: ubuntu-latest
     services:
