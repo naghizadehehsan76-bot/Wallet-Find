@@ -60,6 +60,15 @@ function collectPostbackFields(req: Request): Record<string, unknown> {
   return { ...query, ...body };
 }
 
+function sameDecimalValue(
+  existing: Prisma.Decimal | null,
+  incoming: string | null,
+): boolean {
+  if (existing === null) return incoming === null;
+  if (incoming === null) return false;
+  return existing.eq(new Prisma.Decimal(incoming));
+}
+
 function isUniqueConstraintError(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
@@ -114,8 +123,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
 
       const sameEvent = existing &&
         existing.respondentId === event.respondentId &&
-        (existing.supplierCommissionUsd?.toString() ?? null) === event.supplierCommissionUsd &&
-        (existing.respondentCommission?.toString() ?? null) === event.respondentCommission;
+        sameDecimalValue(existing.supplierCommissionUsd, event.supplierCommissionUsd) &&
+        sameDecimalValue(existing.respondentCommission, event.respondentCommission);
 
       if (sameEvent) {
         return res.status(200).json({ success: true, received: true, duplicate: true });
