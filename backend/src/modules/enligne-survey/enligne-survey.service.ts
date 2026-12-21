@@ -133,7 +133,7 @@ function readText(
 function readMoney(input: Record<string, unknown>, names: string[]): string | null {
   const value = readText(input, names, 40);
   if (value === null) return null;
-  if (!/^(?:0|[1-9]\\d{0,11})(?:\\.\\d{1,8})?$/.test(value)) {
+  if (!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/.test(value)) {
     throw new EnligneSurveyIntegrationError("INVALID_POSTBACK_AMOUNT");
   }
   return value;
