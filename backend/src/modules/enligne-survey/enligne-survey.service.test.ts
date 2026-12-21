@@ -26,12 +26,12 @@ test("respondent IDs are stable and do not reveal internal user IDs", () => {
 });
 
 test("feed requests use Bearer authentication and the configured placement", async () => {
-  let requestedUrl: URL | null = null;
+  const capture: { requestedUrl?: URL } = {};
   let authorization = "";
 
   const payload = { data: [{ id: "survey-1", payout: "0.5" }] };
   const fetcher: typeof fetch = async (input, init) => {
-    requestedUrl = new URL(String(input));
+    capture.requestedUrl = new URL(String(input));
     authorization = new Headers(init?.headers).get("Authorization") ?? "";
     return new Response(JSON.stringify(payload), {
       status: 200,
@@ -46,17 +46,17 @@ test("feed requests use Bearer authentication and the configured placement", asy
   );
 
   assert.deepEqual(result, payload);
-  assert.ok(requestedUrl);
-  assert.equal(requestedUrl.searchParams.get("placement_id"), config.placementId);
-  assert.equal(requestedUrl.searchParams.get("type"), "surveys");
-  assert.equal(requestedUrl.searchParams.get("limit"), "12");
+  assert.ok(capture.requestedUrl);
+  assert.equal(capture.requestedUrl.searchParams.get("placement_id"), config.placementId);
+  assert.equal(capture.requestedUrl.searchParams.get("type"), "surveys");
+  assert.equal(capture.requestedUrl.searchParams.get("limit"), "12");
   assert.equal(authorization, "Bearer test-api-key");
 });
 
 test("feed requests can pass an opaque respondent ID when needed", async () => {
-  let requestedUrl: URL | null = null;
+  const capture: { requestedUrl?: URL } = {};
   const fetcher: typeof fetch = async (input) => {
-    requestedUrl = new URL(String(input));
+    capture.requestedUrl = new URL(String(input));
     return new Response(JSON.stringify({ items: [] }), {
       status: 200,
       headers: { "content-type": "application/json" },
@@ -69,8 +69,8 @@ test("feed requests can pass an opaque respondent ID when needed", async () => {
     fetcher,
   );
 
-  assert.ok(requestedUrl);
-  const respondentId = requestedUrl.searchParams.get("user_id");
+  assert.ok(capture.requestedUrl);
+  const respondentId = capture.requestedUrl.searchParams.get("user_id");
   assert.ok(respondentId?.startsWith("wf_"));
   assert.ok(!respondentId?.includes("internal-user-123"));
 });
