@@ -26,6 +26,7 @@ import { getAdminWalletAccountsHandler, getAdminWalletAccountTransactionsHandler
 import {
   getPrizePoolHandler,
 } from "../contest/prize-pool.controller.js";
+import { getEnligneSurveyFeedHandler } from "../enligne-survey/enligne-survey.controller.js";
 
 const router = Router();
 
@@ -44,6 +45,7 @@ router.post("/contests/:contestId/finish", finishContestHandler);
 
 router.get("/audit-logs", getAuditLogsHandler);
 router.get("/source-visit-report", getContestSourceVisitReportHandler);
+router.get("/enligne-survey/feed", getEnligneSurveyFeedHandler);
 router.get("/challenge-history", getAdminChallengeHistoryHandler);
 router.get("/wallets", getAdminWalletsHandler);
 router.get("/wallet-accounts", getAdminWalletAccountsHandler);
