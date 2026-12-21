@@ -123,6 +123,22 @@ test("postback normalizer supports current publisher macros", () => {
   assert.equal(event.supplierCommissionUsd, "0.70");
 });
 
+test("postback normalizer preserves completed and screened-out event states", () => {
+  const completed = normalizeEnligneSurveyPostback({
+    respid: "respondent-completed",
+    txn: "transaction-completed",
+    status: "1",
+  });
+  const screenedOut = normalizeEnligneSurveyPostback({
+    respid: "respondent-screened-out",
+    txn: "transaction-screened-out",
+    status: "0",
+  });
+
+  assert.equal(completed.surveyStatus, "1");
+  assert.equal(screenedOut.surveyStatus, "0");
+});
+
 test("postback normalizer rejects events without stable transaction attribution", () => {
   assert.throws(
     () => normalizeEnligneSurveyPostback({ respid: "respondent-1", status: "1" }),
