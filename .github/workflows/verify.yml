@@ -23,7 +23,9 @@ jobs:
           node-version: 24
       - name: Apply compatible backend security updates
         working-directory: backend
-        run: npm audit fix
+        run: |
+          npm audit fix || true
+          npm update ws
       - name: Enforce backend dependency security
         working-directory: backend
         run: npm audit --audit-level=high
