@@ -14,6 +14,7 @@ import profileRoutes from "./modules/profile/profile.routes.js";
 import walletRoutes from "./modules/wallet/wallet.routes.js";
 import { receiveTurnkeyWebhook } from "./modules/wallet/turnkey-webhook.service.js";
 import statsRoutes from "./modules/stats/stats.routes.js";
+import { receiveEnligneSurveyPostbackHandler } from "./modules/enligne-survey/enligne-survey.controller.js";
 import prisma from "./config/prisma.js";
 
 const app = express();
@@ -89,6 +90,29 @@ app.post(
       return res.status(503).json({ success: false, error: "TURNKEY_WEBHOOK_TEMPORARILY_UNAVAILABLE" });
     }
   },
+);
+
+// Enligne Survey can deliver server-to-server events using GET or POST.
+// This route is token-protected and records events for reconciliation only;
+// it never credits user balances or contest prizes.
+const enlignePostbackLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { success: false, error: "TOO_MANY_REQUESTS" },
+});
+app.get(
+  "/api/webhooks/enligne-survey/:token",
+  enlignePostbackLimiter,
+  receiveEnligneSurveyPostbackHandler,
+);
+app.post(
+  "/api/webhooks/enligne-survey/:token",
+  enlignePostbackLimiter,
+  express.urlencoded({ extended: false, limit: "25kb" }),
+  express.json({ limit: "25kb" }),
+  receiveEnligneSurveyPostbackHandler,
 );
 
 // Register the raw-body webhook route before the JSON parser because Turnkey
