@@ -36,7 +36,10 @@ export default function EnligneSurveyPage() {
     } catch { setError(labels.error); }
     finally { setLoading(false); }
   }, [labels.error]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
   const number = (value?: string | null) => {
     if (!value) return "—";
     const n = Number(value);
