@@ -57,7 +57,10 @@ export default function EnligneSurveyAdminSection({ fa }: { fa: boolean }) {
     }
   }, [fa]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const summary = report?.summary;
   const config = report?.configuration;
