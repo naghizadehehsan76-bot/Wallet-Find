@@ -20,7 +20,7 @@ The backend also exposes a token-protected callback endpoint:
 
 `GET or POST /api/webhooks/enligne-survey/:token`
 
-It accepts both the legacy panel callback keys documented by Enligne Survey (`camp_id`, `p_id`, `sid`, `respid`, `status`, `country`, `txn`, `supp_payout`, `resp_payout`, `aff_sub`, `offer_name`) and the newer publisher macros (`p1`, `txn_id`, `goal_value`, `payout_usd`). It records verified callback events idempotently and deliberately does **not** credit a Wallet-Find balance, contest prize, or user reward.
+It accepts both the legacy panel callback keys documented by Enligne Survey (`camp_id`, `p_id`, `sid`, `respid`, `status`, `country`, `txn`, `supp_payout`, `resp_payout`, `aff_sub`, `offer_name`) and the newer publisher macros (`p1`, `txn_id`, `goal_value`, `payout_usd`). It records callback events idempotently. A status=1 completion with a positive supplier payout creates a USD publisher-revenue accrual; a matched status=2 reversal creates a negative USD accounting entry. It never credits a Wallet-Find user balance, contest prize, or respondent reward.
 
 ## Required Render secrets/settings
 
@@ -71,3 +71,26 @@ The callback parser supports both sets of names. The current Add Placement form 
 6. Review a real API v2 feed sample before building user-facing survey/offer cards. The raw feed is currently exposed only through an admin-only preview endpoint.
 
 Never store respondent IP addresses from callbacks. Do not persist the upstream API key or callback token in source control or logs.
+
+
+## Current publisher callback mapping (December 2026)
+
+For the current placement protocol, map the Enligne Variables Mapping fields to these parameter names:
+
+| Enligne field | Parameter name |
+|---|---|
+| Respondent ID | `user_id` |
+| Transaction ID | `tx_id` |
+| Survey Status | `status` |
+| Supplier Commission | `payout` |
+| Respondent Commission | `reward` |
+| Campaign ID | `campaign` |
+| Placement ID | `placement` |
+| Supplier ID | `supplier` |
+| Country ISO | `country` |
+| Offer Name | `offer_name` |
+| Affiliate Sub | `aff_sub` |
+
+Status `1` is a completion and status `2` is a reversal. Status `0` is not a revenue event. The server stores respondent rewards separately and never multiplies them a second time. Supplier payout is USD and is recorded in a separate business revenue subledger, not in user wallet balances or the crypto asset journal.
+
+The admin Support & Reports → Enligne Survey section displays configuration state, feed preview, postback history, accrued supplier revenue, reversals and events held for reconciliation. A reversal is posted only when its original completion and respondent match; otherwise it is held for review.
