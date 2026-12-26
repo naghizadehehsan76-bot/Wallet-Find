@@ -124,8 +124,8 @@ export default function EnligneSurveyAdminSection({ fa }: { fa: boolean }) {
           </div>
           <p className="admin-footnote">
             {fa
-              ? "درآمد بر اساس Supplier Commission دلاری ثبت می‌شود. برگشت‌های معتبر به‌صورت مبلغ منفی در دفتر درآمد ثبت می‌شوند؛ پاداش Respondent و موجودی کیف پول کاربران از این دفتر جداست."
-              : "Revenue is recorded from the USD supplier commission. Matched reversals are posted as negative entries. Respondent rewards and user wallet balances remain separate."}
+              ? "درآمد بر اساس Supplier Commission دلاری ثبت می‌شود. برگشت‌های معتبر با حساب‌های بدهکار و بستانکار معکوس ثبت و از درآمد خالص کسر می‌شوند؛ پاداش Respondent و موجودی کیف پول کاربران از این دفتر جداست."
+              : "Revenue is recorded from the USD supplier commission. Matched reversals use inverse debit/credit accounts and reduce net revenue. Respondent rewards and user wallet balances remain separate."}
           </p>
         </>
       )}
