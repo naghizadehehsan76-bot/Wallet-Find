@@ -7,6 +7,8 @@ CREATE TABLE "enligne_survey_accounting_entries" (
     "entryType" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'POSTED',
     "amountUsd" DECIMAL(20,8),
+    "debitAccount" TEXT,
+    "creditAccount" TEXT,
     "respondentId" TEXT NOT NULL,
     "campaignId" TEXT,
     "placementId" TEXT,
