@@ -163,3 +163,29 @@ test("postback token comparison rejects missing or incorrect credentials", () =>
   assert.equal(isValidEnlignePostbackToken("wrong", "secret"), false);
   assert.equal(isValidEnlignePostbackToken("secret", undefined), false);
 });
+
+
+test("normalizes the current Enligne publisher postback fields", () => {
+  const event = normalizeEnligneSurveyPostback({
+    user_id: "wf_opaque_respondent",
+    tx_id: "tx-current-001",
+    status: "1",
+    payout: "1.25",
+    reward: "75",
+    campaign: "campaign-1",
+    placement: "88",
+    supplier: "supplier-1",
+    country: "DE",
+    offer_name: "Consumer survey",
+  });
+
+  assert.equal(event.transactionId, "tx-current-001");
+  assert.equal(event.respondentId, "wf_opaque_respondent");
+  assert.equal(event.surveyStatus, "1");
+  assert.equal(event.supplierCommissionUsd, "1.25");
+  assert.equal(event.respondentCommission, "75");
+  assert.equal(event.campaignId, "campaign-1");
+  assert.equal(event.placementId, "88");
+  assert.equal(event.supplierId, "supplier-1");
+  assert.equal(event.countryIso, "DE");
+});
