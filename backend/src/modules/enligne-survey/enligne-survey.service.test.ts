@@ -48,7 +48,7 @@ test("feed requests use Bearer authentication and the configured placement", asy
   assert.deepEqual(result, payload);
   assert.ok(capture.requestedUrl);
   assert.equal(capture.requestedUrl.searchParams.get("placement_id"), config.placementId);
-  assert.equal(capture.requestedUrl.searchParams.get("type"), "surveys");
+  assert.equal(capture.requestedUrl.searchParams.get("type"), "survey");
   assert.equal(capture.requestedUrl.searchParams.get("limit"), "12");
   assert.equal(authorization, "Bearer test-api-key");
 });
