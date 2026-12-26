@@ -17,6 +17,18 @@ import "./App.css";
 
 type AuthMode = "login" | "signup";
 
+const surveyNavLabels: Record<Language, string> = {
+  fa: "نظرسنجی‌ها و پیشنهادها",
+  en: "Surveys & Offers",
+  de: "Umfragen & Angebote",
+  es: "Encuestas y ofertas",
+  fr: "Sondages et offres",
+  ar: "الاستبيانات والعروض",
+  tr: "Anketler ve teklifler",
+  pt: "Pesquisas e ofertas",
+};
+
+
 type Page =
   | "home"
   | "auth"
@@ -279,7 +291,7 @@ function HomePage({
               <span aria-hidden="true">🏆</span><span>{t.sidebar.leaderboard}</span>
             </button>
             {isLoggedIn && <button type="button" className="sidebar-link" onClick={() => { onNavigate("surveys"); setMobileMenuOpen(false); }}>
-              <span aria-hidden="true">▤</span><span>{language === "fa" ? "نظرسنجی‌ها و پیشنهادها" : "Surveys & Offers"}</span>
+              <span aria-hidden="true">▤</span><span>{surveyNavLabels[language]}</span>
             </button>}
             <button type="button" className="sidebar-link" onClick={() => { onNavigate("rewards"); setMobileMenuOpen(false); }}>
               <span aria-hidden="true">✦</span><span>{t.sidebar.rewards}</span>
