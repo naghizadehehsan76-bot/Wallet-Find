@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import prisma from "../../config/prisma.js";
+import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import {
   EnligneSurveyIntegrationError,
@@ -30,7 +31,7 @@ export async function getEnligneSurveyFeedHandler(req: Request, res: Response) {
     return res.status(400).json({ success: false, error: "INVALID_FEED_LIMIT" });
   }
 
-  const userId = req.user?.userId;
+  const userId = (req as AuthenticatedRequest).user?.userId;
   if (!userId) return res.status(401).json({ success: false, error: "AUTHENTICATION_REQUIRED" });
 
   try {
