@@ -101,7 +101,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
 
   try {
     await prisma.$transaction(async (tx) => {
-      const postback = await tx.enligneSurveyPostback.create({
+      await tx.$queryRawUnsafe("SELECT 1::int AS locked FROM (SELECT pg_advisory_xact_lock(hashtext($1))) AS advisory_lock", "enligne-survey:" + event.transactionId);
+      await tx.enligneSurveyPostback.create({
         data: {
           ...event,
           supplierCommissionUsd: event.supplierCommissionUsd === null
@@ -118,13 +119,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
         : new Prisma.Decimal(event.supplierCommissionUsd);
 
       if (isCompletionStatus(event.surveyStatus)) {
-        const earlierReversal = await tx.enligneSurveyPostback.findUnique({
-          where: {
-            transactionId_surveyStatus: {
-              transactionId: event.transactionId,
-              surveyStatus: "2",
-            },
-          },
+        const earlierReversal = await tx.enligneSurveyPostback.findFirst({
+          where: { transactionId: event.transactionId, surveyStatus: { in: ["2", "reversed"] } },
           select: { respondentId: true },
         });
         const validAmount = amount !== null && amount.gt(0);
@@ -136,6 +132,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
             entryType: "REVENUE_ACCRUAL",
             status: canPost ? "POSTED" : "REVIEW_REQUIRED",
             amountUsd: canPost ? amount : null,
+            debitAccount: canPost ? "ENLIGNE_RECEIVABLE" : null,
+            creditAccount: canPost ? "PUBLISHER_REVENUE" : null,
             respondentId: event.respondentId,
             campaignId: event.campaignId,
             placementId: event.placementId,
@@ -149,13 +147,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
           },
         });
       } else if (isReversalStatus(event.surveyStatus)) {
-        const completion = await tx.enligneSurveyPostback.findUnique({
-          where: {
-            transactionId_surveyStatus: {
-              transactionId: event.transactionId,
-              surveyStatus: "1",
-            },
-          },
+        const completion = await tx.enligneSurveyPostback.findFirst({
+          where: { transactionId: event.transactionId, surveyStatus: { in: ["1", "survey_completed"] } },
           select: { respondentId: true },
         });
         const original = await tx.enligneSurveyAccountingEntry.findUnique({
@@ -176,6 +169,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
             entryType: "REVENUE_REVERSAL",
             status: matched ? "POSTED" : "REVIEW_REQUIRED",
             amountUsd: matched ? original!.amountUsd!.negated() : null,
+            debitAccount: matched ? "PUBLISHER_REVENUE" : null,
+            creditAccount: matched ? "ENLIGNE_RECEIVABLE" : null,
             respondentId: event.respondentId,
             campaignId: event.campaignId,
             placementId: event.placementId,
@@ -194,6 +189,8 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
             entryType: "UNCLASSIFIED_EVENT",
             status: "REVIEW_REQUIRED",
             amountUsd: null,
+            debitAccount: null,
+            creditAccount: null,
             respondentId: event.respondentId,
             campaignId: event.campaignId,
             placementId: event.placementId,
@@ -204,8 +201,6 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
         });
       }
 
-      // Keep the postback row linked to its durable receipt timestamp.
-      void postback;
     });
 
     return res.status(200).json({ success: true, received: true, duplicate: false });
@@ -289,6 +284,8 @@ export async function getEnligneSurveyAdminReportHandler(_req: Request, res: Res
           amountUsd: true,
           countryIso: true,
           offerName: true,
+          debitAccount: true,
+          creditAccount: true,
           note: true,
           createdAt: true,
         },
