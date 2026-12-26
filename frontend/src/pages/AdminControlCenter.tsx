@@ -32,6 +32,7 @@ import {
 } from "../services/api";
 import LoadingIndicator from "../components/LoadingIndicator";
 import AdminChallengeHistoryPage from "./AdminChallengeHistoryPage";
+import EnligneSurveyAdminSection from "./EnligneSurveyAdminSection";
 import { CHALLENGE_LANGUAGES, getChallengeLanguageName, isChallengeLanguage, type ChallengeLanguage } from "../i18n/challenge-languages";
 
 type AdminDestination = "home" | "admin-manage";
@@ -1475,7 +1476,9 @@ export default function AdminControlCenter({ onNavigate }: Props) {
         )}
 
         {section === "support" && (
-          <section className="admin-panel admin-source-report">
+          <>
+            <EnligneSurveyAdminSection fa={fa} />
+            <section className="admin-panel admin-source-report">
             <div className="admin-source-report__heading">
               <div>
                 <h2>{copy.sourceReportTitle}</h2>
@@ -1582,7 +1585,8 @@ export default function AdminControlCenter({ onNavigate }: Props) {
                 {sourceVisitReport.generatedAt && <p className="admin-footnote">{fa ? "آخرین به‌روزرسانی: " : "Report generated: "}{new Date(sourceVisitReport.generatedAt).toLocaleString(fa ? "fa-IR" : "en-GB")}</p>}
               </>
             )}
-          </section>
+            </section>
+          </>
         )}
 
         {section === "wallets" && (

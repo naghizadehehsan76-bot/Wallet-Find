@@ -14,6 +14,7 @@ import profileRoutes from "./modules/profile/profile.routes.js";
 import walletRoutes from "./modules/wallet/wallet.routes.js";
 import { receiveTurnkeyWebhook } from "./modules/wallet/turnkey-webhook.service.js";
 import statsRoutes from "./modules/stats/stats.routes.js";
+import enligneSurveyRoutes from "./modules/enligne-survey/enligne-survey.routes.js";
 import { receiveEnligneSurveyPostbackHandler } from "./modules/enligne-survey/enligne-survey.controller.js";
 import prisma from "./config/prisma.js";
 
@@ -367,6 +368,7 @@ app.use("/api/admin", adminLimiter, (req, res, next) => {
   }
   return next();
 }, adminRoutes);
+app.use("/api/enligne-survey", createApiLimiter("enligne-feed:", 60 * 1000, 20), enligneSurveyRoutes);
 app.use("/api/profile", (req, res, next) => {
   if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
     return profileWriteLimiter(req, res, next);

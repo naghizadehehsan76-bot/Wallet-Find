@@ -470,6 +470,32 @@ model ContestSourceVisit {
 }
 
 
+
+/// Separate USD accrual ledger for Enligne publisher commissions.
+/// This is business revenue accounting, not a user wallet balance or crypto journal.
+model EnligneSurveyAccountingEntry {
+  id             String   @id @default(cuid())
+  referenceKey   String   @unique
+  transactionId  String
+  entryType      String
+  status         String   @default("POSTED")
+  amountUsd      Decimal? @db.Decimal(20, 8)
+  debitAccount   String?
+  creditAccount  String?
+  respondentId   String
+  campaignId     String?
+  placementId    String?
+  countryIso     String?
+  offerName      String?
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([transactionId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("enligne_survey_accounting_entries")
+}
+
 model EnligneSurveyPostback {
   id String @id @default(cuid())
 

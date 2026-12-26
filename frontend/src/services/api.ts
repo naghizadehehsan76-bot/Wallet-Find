@@ -1375,3 +1375,78 @@ export async function reconcileAdminWalletWithdrawal(withdrawalId: string): Prom
     true,
   );
 }
+
+
+export type AdminEnligneSurveyReport = {
+  configuration: {
+    apiKeyConfigured: boolean;
+    placementConfigured: boolean;
+    postbackConfigured: boolean;
+    placementId: string | null;
+  };
+  summary: {
+    callbackCount: number;
+    completionCount: number;
+    reversalCount: number;
+    screenedOutCount: number;
+    reviewRequiredCount: number;
+    netSupplierRevenueUsd: string;
+  };
+  recentPostbacks: Array<{
+    transactionId: string;
+    respondentId: string;
+    surveyStatus: string;
+    campaignId: string | null;
+    placementId: string | null;
+    countryIso: string | null;
+    supplierCommissionUsd: string | null;
+    respondentCommission: string | null;
+    offerName: string | null;
+    receivedAt: string;
+  }>;
+  recentAccountingEntries: Array<{
+    referenceKey: string;
+    transactionId: string;
+    entryType: string;
+    status: string;
+    amountUsd: string | null;
+    countryIso: string | null;
+    offerName: string | null;
+    debitAccount: string | null;
+    creditAccount: string | null;
+    note: string | null;
+    createdAt: string;
+  }>;
+};
+
+export async function getAdminEnligneSurveyReport(): Promise<AdminEnligneSurveyReport> {
+  return request<AdminEnligneSurveyReport>("/admin/enligne-survey/report", {}, true);
+}
+
+export async function getAdminEnligneSurveyFeed(type: "surveys" | "offers" | "all" = "all", limit = 20): Promise<unknown> {
+  const params = new URLSearchParams({ type, limit: String(limit) });
+  return request<unknown>("/admin/enligne-survey/feed?" + params.toString(), {}, true);
+}
+
+export type EnligneSurveyOpportunity = {
+  id: string;
+  survey_id?: string;
+  type: string;
+  category?: string;
+  name: string;
+  description?: string;
+  image_url?: string | null;
+  network?: string;
+  countries?: string[];
+  loi?: string | null;
+  supplier_payout?: string;
+  payout_currency?: string;
+  points?: string;
+  currency?: string;
+  entry_url: string;
+};
+
+export async function getEnligneSurveyInventory(type: "surveys" | "offers" | "all" = "all", limit = 50): Promise<{ status?: string; data?: EnligneSurveyOpportunity[]; meta?: unknown }> {
+  const params = new URLSearchParams({ type, limit: String(limit) });
+  return request<{ status?: string; data?: EnligneSurveyOpportunity[]; meta?: unknown }>("/enligne-survey/feed?" + params.toString(), {}, true);
+}
