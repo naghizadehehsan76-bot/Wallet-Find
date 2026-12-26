@@ -31,7 +31,7 @@ export async function getEnligneSurveyFeedHandler(req: Request, res: Response) {
   }
 
   try {
-    const data = await fetchEnligneSurveyFeed({ type, limit });
+    const data = await fetchEnligneSurveyFeed({ type, limit, userId: req.user.userId });
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       success: true,
