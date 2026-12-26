@@ -70,7 +70,7 @@ export async function fetchEnligneSurveyFeed(
 
   const url = new URL("https://enlignesurvey.com/api/feed/v2");
   url.searchParams.set("placement_id", config.placementId);
-  url.searchParams.set("type", input.type);
+  url.searchParams.set("type", input.type === "surveys" ? "survey" : input.type === "offers" ? "offer" : "all");
   url.searchParams.set("limit", String(input.limit));
 
   if (input.userId) {
@@ -146,7 +146,7 @@ function readMoney(input: Record<string, unknown>, names: string[]): string | nu
 export function normalizeEnligneSurveyPostback(
   input: Record<string, unknown>,
 ) {
-  const transactionId = readText(input, ["txn_id", "txn", "transaction_id", "transactionId"], 160);
+  const transactionId = readText(input, ["tx_id", "txn_id", "txn", "transaction_id", "transactionId"], 160);
   const respondentId = readText(
     input,
     ["p1", "respid", "respondent_id", "respondentId", "user_id", "aff_sub"],
@@ -166,12 +166,12 @@ export function normalizeEnligneSurveyPostback(
     transactionId,
     respondentId,
     surveyStatus,
-    campaignId: readText(input, ["camp_id", "campaign_id", "campaignId"], 160),
-    placementId: readText(input, ["p_id", "placement_id", "placementId"], 160),
-    supplierId: readText(input, ["sid", "supplier_id", "supplierId"], 160),
+    campaignId: readText(input, ["campaign", "camp_id", "campaign_id", "campaignId"], 160),
+    placementId: readText(input, ["placement", "p_id", "placement_id", "placementId"], 160),
+    supplierId: readText(input, ["supplier", "sid", "supplier_id", "supplierId"], 160),
     countryIso: readText(input, ["country_iso", "country", "countryIso"], 8),
     supplierCommissionUsd: readMoney(input, ["payout_usd", "payout", "supp_payout", "supplier_commission", "supplierCommission"]),
-    respondentCommission: readMoney(input, ["resp_payout", "respondent_commission", "respondentCommission"]),
+    respondentCommission: readMoney(input, ["reward", "resp_payout", "respondent_commission", "respondentCommission"]),
     affiliateSub: readText(input, ["aff_sub", "source", "affSubId"], 255),
     offerName: readText(input, ["offer_name", "offerName"], 255),
   };
