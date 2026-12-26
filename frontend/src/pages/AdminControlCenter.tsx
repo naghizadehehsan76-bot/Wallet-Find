@@ -32,6 +32,7 @@ import {
 } from "../services/api";
 import LoadingIndicator from "../components/LoadingIndicator";
 import AdminChallengeHistoryPage from "./AdminChallengeHistoryPage";
+import EnligneSurveyAdminSection from "./EnligneSurveyAdminSection";
 import { CHALLENGE_LANGUAGES, getChallengeLanguageName, isChallengeLanguage, type ChallengeLanguage } from "../i18n/challenge-languages";
 
 type AdminDestination = "home" | "admin-manage";
@@ -1475,6 +1476,8 @@ export default function AdminControlCenter({ onNavigate }: Props) {
         )}
 
         {section === "support" && (
+          <EnligneSurveyAdminSection fa={fa} />
+
           <section className="admin-panel admin-source-report">
             <div className="admin-source-report__heading">
               <div>
