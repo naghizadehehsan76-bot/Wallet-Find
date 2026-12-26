@@ -171,7 +171,7 @@ export async function receiveEnligneSurveyPostbackHandler(req: Request, res: Res
             transactionId: event.transactionId,
             entryType: "REVENUE_REVERSAL",
             status: matched ? "POSTED" : "REVIEW_REQUIRED",
-            amountUsd: matched ? original!.amountUsd!.negated() : null,
+            amountUsd: matched ? original!.amountUsd : null,
             debitAccount: matched ? "PUBLISHER_REVENUE" : null,
             creditAccount: matched ? "ENLIGNE_RECEIVABLE" : null,
             respondentId: event.respondentId,
@@ -248,6 +248,7 @@ export async function getEnligneSurveyAdminReportHandler(_req: Request, res: Res
       screenedOutCount,
       reviewRequiredCount,
       revenue,
+      reversedRevenue,
       recentPostbacks,
       recentAccountingEntries,
     ] = await Promise.all([
@@ -257,7 +258,11 @@ export async function getEnligneSurveyAdminReportHandler(_req: Request, res: Res
       prisma.enligneSurveyPostback.count({ where: { surveyStatus: "0" } }),
       prisma.enligneSurveyAccountingEntry.count({ where: { status: "REVIEW_REQUIRED" } }),
       prisma.enligneSurveyAccountingEntry.aggregate({
-        where: { status: "POSTED" },
+        where: { status: "POSTED", entryType: "REVENUE_ACCRUAL" },
+        _sum: { amountUsd: true },
+      }),
+      prisma.enligneSurveyAccountingEntry.aggregate({
+        where: { status: "POSTED", entryType: "REVENUE_REVERSAL" },
         _sum: { amountUsd: true },
       }),
       prisma.enligneSurveyPostback.findMany({
@@ -311,7 +316,7 @@ export async function getEnligneSurveyAdminReportHandler(_req: Request, res: Res
           reversalCount,
           screenedOutCount,
           reviewRequiredCount,
-          netSupplierRevenueUsd: revenue._sum.amountUsd?.toFixed(8) ?? "0",
+          netSupplierRevenueUsd: (revenue._sum.amountUsd ?? new Prisma.Decimal(0)).minus(reversedRevenue._sum.amountUsd ?? new Prisma.Decimal(0)).toFixed(8),
         },
         recentPostbacks: recentPostbacks.map((row) => ({
           ...row,
