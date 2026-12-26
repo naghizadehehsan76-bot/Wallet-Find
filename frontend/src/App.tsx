@@ -7,6 +7,7 @@ import ProfilePage from "./pages/ProfilePage";
 import AdminPage from "./pages/AdminPage";
 import AdminControlCenter from "./pages/AdminControlCenter";
 import WalletPage from "./pages/WalletPage";
+import EnligneSurveyPage from "./pages/EnligneSurveyPage";
 import { useI18n, type Language } from "./i18n";
 import { getPageCopy } from "./i18n/page-overrides";
 import SharedLanguageSwitcher from "./components/LanguageSwitcher";
@@ -24,6 +25,7 @@ type Page =
   | "leaderboard"
   | "profile"
   | "wallet"
+  | "surveys"
   | "rewards"
   | "help"
   | "terms"
@@ -276,6 +278,9 @@ function HomePage({
             <button type="button" className="sidebar-link" onClick={() => { onNavigate("leaderboard"); setMobileMenuOpen(false); }}>
               <span aria-hidden="true">🏆</span><span>{t.sidebar.leaderboard}</span>
             </button>
+            {isLoggedIn && <button type="button" className="sidebar-link" onClick={() => { onNavigate("surveys"); setMobileMenuOpen(false); }}>
+              <span aria-hidden="true">▤</span><span>{language === "fa" ? "نظرسنجی‌ها و پیشنهادها" : "Surveys & Offers"}</span>
+            </button>}
             <button type="button" className="sidebar-link" onClick={() => { onNavigate("rewards"); setMobileMenuOpen(false); }}>
               <span aria-hidden="true">✦</span><span>{t.sidebar.rewards}</span>
             </button>
@@ -567,6 +572,7 @@ function GlobalSidebar({ currentPage, isLoggedIn, onNavigate, onAuth, onLogout }
     { page: "competition", icon: "🔑", label: language === "en" ? "START CHALLENGE" : t.navigation.competition },
     { page: "rules", icon: "ⓘ", label: t.contestRules.title },
     { page: "leaderboard", icon: "🏆", label: t.sidebar.leaderboard },
+    ...(isLoggedIn ? [{ page: "surveys" as Page, icon: "▤", label: language === "fa" ? "نظرسنجی‌ها و پیشنهادها" : "Surveys & Offers" }] : []),
     { page: "rewards", icon: "✦", label: t.sidebar.rewards },
     { page: "wallet", icon: "◈", label: t.navigation.wallet },
     { page: "profile", icon: "◎", label: t.navigation.profile },
@@ -648,6 +654,7 @@ const PAGE_PATHS: Record<Page, string> = {
   leaderboard: "/leaderboard",
   profile: "/profile",
   wallet: "/wallet",
+  surveys: "/surveys",
   rewards: "/rewards",
   help: "/help",
   terms: "/terms",
@@ -947,6 +954,10 @@ function App() {
     currentView = isLoggedIn
       ? <WalletPage onNavigate={navigatePage} />
       : <AuthPage initialMode="signup" onAuthenticated={handleAuthenticated} onOpenTerms={() => navigatePage("terms")} onBack={() => navigatePage("auth")} />;
+  } else if (page === "surveys") {
+    currentView = isLoggedIn
+      ? <EnligneSurveyPage />
+      : <AuthPage initialMode="signup" onAuthenticated={handleAuthenticated} onOpenTerms={() => navigatePage("terms")} onBack={() => navigatePage("auth")} />;
   } else {
     currentView = <HomePage onNavigate={navigatePage} onAuth={openAuth} language={language} isLoggedIn={isLoggedIn} />;
   }
@@ -957,7 +968,7 @@ function App() {
         currentPage={page}
         isLoggedIn={isLoggedIn}
         onNavigate={(nextPage) => {
-          if (!isLoggedIn && ["competition", "profile", "wallet", "key"].includes(nextPage)) {
+          if (!isLoggedIn && ["competition", "profile", "wallet", "key", "surveys"].includes(nextPage)) {
             setAuthMode("signup");
             navigatePage("auth");
             return;
