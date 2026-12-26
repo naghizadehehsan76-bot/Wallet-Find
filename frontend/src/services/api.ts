@@ -1412,6 +1412,8 @@ export type AdminEnligneSurveyReport = {
     amountUsd: string | null;
     countryIso: string | null;
     offerName: string | null;
+    debitAccount: string | null;
+    creditAccount: string | null;
     note: string | null;
     createdAt: string;
   }>;
