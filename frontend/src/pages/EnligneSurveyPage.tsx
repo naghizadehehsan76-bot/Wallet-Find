@@ -42,7 +42,7 @@ export default function EnligneSurveyPage() {
         <button type="button" onClick={() => void load()} disabled={loading}>{fa ? "به‌روزرسانی" : "Refresh"}</button>
       </header>
       <p style={{ padding: 14, border: "1px solid var(--border-color, #334155)", borderRadius: 12, lineHeight: 1.7 }}>
-        {fa ? "شرکت در نظرسنجی اختیاری است. موجود بودن و واجد شرایط بودن نهایی هنگام ورود توسط ارائه‌دهنده بررسی می‌شود. پاداش اعلام‌شده پس از دریافت و تأیید رویداد تکمیل قابل ثبت است." : "Participation is optional. Final availability and eligibility are checked by the provider when you open an opportunity. The stated reward is subject to receipt and verification of the completion event."}
+        {fa ? "شرکت در نظرسنجی اختیاری است. موجود بودن و واجد شرایط بودن نهایی هنگام ورود توسط ارائه‌دهنده بررسی می‌شود. در این مرحله این صفحه فقط فرصت‌ها را نمایش می‌دهد؛ پاداش کاربر تا زمان فعال‌سازی و آزمایش جداگانه سیستم پرداخت، به موجودی کیف پول واریز نمی‌شود." : "Participation is optional. Final availability and eligibility are checked by the provider when you open an opportunity. This page currently displays opportunities only. Member rewards are not credited to wallet balances until a separate reward-payment flow has been enabled and tested."}
       </p>
       {loading && items.length === 0 && <div style={{ padding: 30 }}><LoadingIndicator label={fa ? "در حال دریافت فرصت‌ها…" : "Loading opportunities…"} /></div>}
       {error && <p role="alert">{error}</p>}
