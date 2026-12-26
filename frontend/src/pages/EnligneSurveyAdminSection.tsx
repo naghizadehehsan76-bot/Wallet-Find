@@ -47,8 +47,8 @@ export default function EnligneSurveyAdminSection({ fa }: { fa: boolean }) {
     setFeedLoading(true);
     setFeedError("");
     try {
-      const response = await getAdminEnligneSurveyFeed("all", 20) as { data?: { data?: FeedItem[] } };
-      const items = Array.isArray(response?.data?.data) ? response.data.data : [];
+      const response = await getAdminEnligneSurveyFeed("all", 20) as { data?: FeedItem[] };
+      const items = Array.isArray(response?.data) ? response.data : [];
       setFeed(items);
     } catch {
       setFeedError(fa ? "دریافت فهرست فرصت‌ها از Enligne ناموفق بود." : "Could not load Enligne inventory.");
