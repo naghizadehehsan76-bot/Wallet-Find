@@ -20,7 +20,7 @@ The backend also exposes a token-protected callback endpoint:
 
 `GET or POST /api/webhooks/enligne-survey/:token`
 
-It accepts the current publisher mapping (`user_id`, `tx_id`, `status`, `payout`, `reward`, `campaign`, `placement`, `supplier`, `country`) and compatible legacy parameter aliases. It records callback events idempotently. A status=1 completion with a positive supplier payout creates a USD publisher-revenue accrual; a matched status=2 reversal creates a negative USD accounting entry. It never credits a Wallet-Find user balance, contest prize, or respondent reward.
+It accepts the current publisher mapping (`user_id`, `tx_id`, `status`, `payout`, `reward`, `campaign`, `placement`, `supplier`, `country`) and compatible legacy parameter aliases. It records callback events idempotently. A status=1 completion with a positive supplier payout creates a balanced USD publisher-revenue accrual; a matched status=2 reversal posts the inverse debit/credit accounts and reduces net revenue. It never credits a Wallet-Find user balance, contest prize, or respondent reward.
 
 ## Required Render secrets/settings
 
