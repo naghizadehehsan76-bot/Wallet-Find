@@ -161,6 +161,7 @@ export default function EnligneSurveyAdminSection({ fa }: { fa: boolean }) {
                 <small>{entry.transactionId} · {new Date(entry.createdAt).toLocaleString(locale)}</small>
                 <small>{entry.offerName ?? "—"} · {entry.countryIso ?? "—"}</small>
                 <small>{fa ? "تغییر درآمد" : "Revenue delta"}: {money(entry.amountUsd, locale)}</small>
+                {(entry.debitAccount || entry.creditAccount) && <small>{fa ? "بدهکار" : "Debit"}: {entry.debitAccount} · {fa ? "بستانکار" : "Credit"}: {entry.creditAccount}</small>}
                 {entry.note && <small>{entry.note}</small>}
               </div>
             </article>
