@@ -8,7 +8,7 @@ Admin preview endpoint:
 
 `GET /api/admin/enligne-survey/feed?type=all&limit=20`
 
-Supported inventory types are `surveys`, `offers`, and `all`. The placement ID and API key are read from Render environment variables. Responses are marked `Cache-Control: no-store`.
+The backend accepts `surveys`, `offers`, and `all` filters and translates them to Enligne's current API values `survey`, `offer`, and `all`. The placement ID and API key are read from Render environment variables. Responses are marked `Cache-Control: no-store`.
 
 Create the callback base URL in Enligne Survey using the token stored in Render:
 
@@ -55,11 +55,7 @@ The current publisher guide uses `user_id`, `tx_id`, `status`, `payout`, and `re
 
 ## Important protocol/version note
 
-Enligne Survey's public documentation page currently contains both:
-- a legacy panel integration format using `respid`, `txn`, `supp_payout`, etc.; and
-- a newer publisher format using `p1` as the mandatory publisher click ID, plus `txn_id` and `payout_usd`.
-
-The callback parser supports both sets of names. The current Add Placement form must still be checked in the account's own Test postback tool before production traffic. Do not treat the supplier payout as a user reward.
+Enligne's current supplier guide maps Respondent ID to `user_id`, Transaction ID to `tx_id`, Survey Status to `status`, Supplier Commission to `payout`, and Respondent Commission to `reward`. The parser retains selected legacy aliases for compatibility. The current Add Placement form must still be checked with the account's Test postback tool before production traffic. Do not treat the supplier payout as a user reward.
 
 ## Safety and launch gates
 
