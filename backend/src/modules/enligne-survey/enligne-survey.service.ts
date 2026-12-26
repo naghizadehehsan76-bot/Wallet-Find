@@ -149,7 +149,7 @@ export function normalizeEnligneSurveyPostback(
   const transactionId = readText(input, ["tx_id", "txn_id", "txn", "transaction_id", "transactionId"], 160);
   const respondentId = readText(
     input,
-    ["p1", "respid", "respondent_id", "respondentId", "user_id", "aff_sub"],
+    ["user_id", "respondent_id", "respondentId", "respid", "p1", "aff_sub"],
     200,
   );
   const surveyStatus = readText(
