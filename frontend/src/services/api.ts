@@ -1427,3 +1427,26 @@ export async function getAdminEnligneSurveyFeed(type: "surveys" | "offers" | "al
   const params = new URLSearchParams({ type, limit: String(limit) });
   return request<unknown>("/admin/enligne-survey/feed?" + params.toString(), {}, true);
 }
+
+export type EnligneSurveyOpportunity = {
+  id: string;
+  survey_id?: string;
+  type: string;
+  category?: string;
+  name: string;
+  description?: string;
+  image_url?: string | null;
+  network?: string;
+  countries?: string[];
+  loi?: string | null;
+  supplier_payout?: string;
+  payout_currency?: string;
+  points?: string;
+  currency?: string;
+  entry_url: string;
+};
+
+export async function getEnligneSurveyInventory(type: "surveys" | "offers" | "all" = "all", limit = 50): Promise<{ status?: string; data?: EnligneSurveyOpportunity[]; meta?: unknown }> {
+  const params = new URLSearchParams({ type, limit: String(limit) });
+  return request<{ status?: string; data?: EnligneSurveyOpportunity[]; meta?: unknown }>("/enligne-survey/feed?" + params.toString(), {}, true);
+}
