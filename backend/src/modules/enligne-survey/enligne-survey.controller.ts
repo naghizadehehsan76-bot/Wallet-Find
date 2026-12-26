@@ -30,8 +30,11 @@ export async function getEnligneSurveyFeedHandler(req: Request, res: Response) {
     return res.status(400).json({ success: false, error: "INVALID_FEED_LIMIT" });
   }
 
+  const userId = req.user?.userId;
+  if (!userId) return res.status(401).json({ success: false, error: "AUTHENTICATION_REQUIRED" });
+
   try {
-    const data = await fetchEnligneSurveyFeed({ type, limit, userId: req.user.userId });
+    const data = await fetchEnligneSurveyFeed({ type, limit, userId });
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       success: true,
