@@ -480,6 +480,8 @@ model EnligneSurveyAccountingEntry {
   entryType      String
   status         String   @default("POSTED")
   amountUsd      Decimal? @db.Decimal(20, 8)
+  debitAccount   String?
+  creditAccount  String?
   respondentId   String
   campaignId     String?
   placementId    String?
