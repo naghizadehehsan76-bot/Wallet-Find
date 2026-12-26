@@ -584,7 +584,7 @@ function GlobalSidebar({ currentPage, isLoggedIn, onNavigate, onAuth, onLogout }
     { page: "competition", icon: "🔑", label: language === "en" ? "START CHALLENGE" : t.navigation.competition },
     { page: "rules", icon: "ⓘ", label: t.contestRules.title },
     { page: "leaderboard", icon: "🏆", label: t.sidebar.leaderboard },
-    ...(isLoggedIn ? [{ page: "surveys" as Page, icon: "▤", label: language === "fa" ? "نظرسنجی‌ها و پیشنهادها" : "Surveys & Offers" }] : []),
+    ...(isLoggedIn ? [{ page: "surveys" as Page, icon: "▤", label: surveyNavLabels[language] }] : []),
     { page: "rewards", icon: "✦", label: t.sidebar.rewards },
     { page: "wallet", icon: "◈", label: t.navigation.wallet },
     { page: "profile", icon: "◎", label: t.navigation.profile },
